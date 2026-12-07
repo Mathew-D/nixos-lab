@@ -12,7 +12,7 @@
     nwg-look
     foot
     ffmpeg
-    libreoffice-fresh
+    libreoffice
     euro-office-desktopeditors
     masterpdfeditor4
     inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default

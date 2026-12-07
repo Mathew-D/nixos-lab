@@ -7,6 +7,10 @@
   # KDE Plasma 6
  
   services.desktopManager.plasma6.enable = true;
+
+  # Plasma and niri both mkDefault this option; greetd launches
+  # "Plasma (Wayland)" anyway, so force plasma to resolve the conflict.
+  services.displayManager.defaultSession = pkgs.lib.mkForce "plasma";
   
   # Keyboard
   services.xserver.xkb = {
