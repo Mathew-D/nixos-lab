@@ -122,12 +122,16 @@ fonts.packages = with pkgs; [
   nerd-fonts.roboto-mono
 ];  
 
-  # Clean up old generations
+  # Clean up old generations; also GC under disk pressure so a channel
+  # bump (old + new closures coexisting) can't fill the disk before the
+  # weekly timer runs.
   nix.gc = {
-  automatic = true;
-  dates = "weekly";
-  options = "--delete-older-than 30d";
-};
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+  nix.settings.min-free = 20 * 1024 * 1024 * 1024; # 20 GiB
+  nix.settings.max-free = 40 * 1024 * 1024 * 1024; # 40 GiB
 
   time.timeZone = "America/Toronto";
   i18n.defaultLocale = "en_CA.UTF-8";

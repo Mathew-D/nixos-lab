@@ -14,7 +14,8 @@ mkdir -p "$LOGDIR"
 echo "logs: $LOGDIR"
 
 HOSTS=(lab{01..32})
-total=${#HOSTS[@]}
+ALL=("${HOSTS[@]}" teacher)
+total=${#ALL[@]}
 
 rebuild() {
   local host="$1"
@@ -26,6 +27,17 @@ rebuild() {
     touch "$LOGDIR/$host.failed"
     echo "$host" >>"$LOGDIR/failed.txt"
   fi
+}
+
+# teacher is the machine this script runs on: pull (not re-clone, since
+# this repo is the source) and rebuild locally in parallel with the labs.
+rebuild_teacher() {
+  {
+    cd ~/nixos-lab && git pull --ff-only || true &&
+    sudo nixos-rebuild switch --accept-flake-config --flake .#teacher
+  } >"$LOGDIR/teacher.log" 2>&1 \
+    && touch "$LOGDIR/teacher.done" \
+    || { touch "$LOGDIR/teacher.failed"; echo "teacher" >>"$LOGDIR/failed.txt"; }
 }
 
 echo "== lab01 (cache server) =="
@@ -40,10 +52,11 @@ TOTAL_PATHS=$(ssh -o BatchMode=yes -o ConnectTimeout=10 lab01.bhs.local \
   'nix-store -qR /run/current-system | wc -l' 2>/dev/null || echo 0)
 echo "estimated closure: $TOTAL_PATHS paths per host"
 
-echo "== lab02..lab32 (parallel) =="
+echo "== lab02..lab32 + teacher (parallel) =="
 for h in "${HOSTS[@]:1}"; do
   rebuild "$h" &
 done
+rebuild_teacher &
 
 # Progress meter: poll marker files every 30s.
 # Percent is coarse (hosts finish near-simultaneously), so also show
@@ -52,7 +65,7 @@ while :; do
   finished=$(find "$LOGDIR" -maxdepth 1 \( -name '*.done' -o -name '*.failed' \) | wc -l)
   (( finished >= total )) && break
   running=()
-  for h in "${HOSTS[@]}"; do
+  for h in "${ALL[@]}"; do
     [[ -f $LOGDIR/$h.done || -f $LOGDIR/$h.failed ]] || running+=("$h")
   done
   # Group running hosts by current stage; name hosts only for
