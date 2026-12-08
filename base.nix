@@ -134,8 +134,12 @@ fonts.packages = with pkgs; [
       set -euo pipefail
       PROFILE=/nix/var/nix/profiles/system
       mapfile -t gens < <(${pkgs.nix}/bin/nix-env --profile "$PROFILE" --list-generations \
-        | awk 'NR>1 {print $1}' | sort -n)
+        | ${pkgs.gawk}/bin/awk 'NR>1 {print $1}' | sort -n)
       extra=$((''${#gens[@]} - 2))
+      if ((''${#gens[@]} == 0)); then
+        echo "no generations found for $PROFILE" >&2
+        exit 1
+      fi
       if (( extra > 0 )); then
         ${pkgs.nix}/bin/nix-env --profile "$PROFILE" \
           --delete-generations ''${gens[@]:0:extra}
