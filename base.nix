@@ -122,16 +122,34 @@ fonts.packages = with pkgs; [
   nerd-fonts.roboto-mono
 ];  
 
-  # Clean up old generations; also GC under disk pressure so a channel
-  # bump (old + new closures coexisting) can't fill the disk before the
-  # weekly timer runs.
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
+  # Weekly GC: prune the system profile to the current + previous
+  # generation, then collect unreachable store paths. nix.gc.automatic
+  # only supports --delete-older-than (time-based) or --delete-old
+  # (current only); this keeps exactly one rollback generation.
+  systemd.services.nix-gc-keep2 = {
+    description = "Nix GC: keep current + previous generation";
+    serviceConfig.Type = "oneshot";
+    after = [ "nix-daemon.service" ];
+    script = ''
+      set -euo pipefail
+      PROFILE=/nix/var/nix/profiles/system
+      mapfile -t gens < <(${pkgs.nix}/bin/nix-env --profile "$PROFILE" --list-generations \
+        | awk 'NR>1 {print $1}' | sort -n)
+      extra=$((''${#gens[@]} - 2))
+      if (( extra > 0 )); then
+        ${pkgs.nix}/bin/nix-env --profile "$PROFILE" \
+          --delete-generations ''${gens[@]:0:extra}
+      fi
+      exec ${config.nix.package}/bin/nix-collect-garbage
+    '';
   };
-  nix.settings.min-free = 20 * 1024 * 1024 * 1024; # 20 GiB
-  nix.settings.max-free = 40 * 1024 * 1024 * 1024; # 40 GiB
+  systemd.timers.nix-gc-keep2 = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "weekly";
+      Persistent = true;
+    };
+  };
 
   time.timeZone = "America/Toronto";
   i18n.defaultLocale = "en_CA.UTF-8";
