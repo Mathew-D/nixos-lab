@@ -4,6 +4,18 @@
   nixpkgs.overlays = [
     (final: prev: {
       euro-office-desktopeditors = inputs.euro-office.packages.${prev.stdenv.hostPlatform.system}.default;
+      # nixpkgs#593403: autoPatchelfHook rewrites Copilot's static-PIE
+      # tgrep binaries and they segfault on launch. Restore the pristine
+      # copies from the (unpatched) source tree in postFixup.
+      vscode = prev.vscode.overrideAttrs (old: {
+        postFixup = (old.postFixup or "") + ''
+          shopt -s globstar nullglob
+          for f in "$out"/lib/vscode/**/tgrep/bin/linux-x64/tgrep; do
+            rel="''${f#"$out"/lib/vscode/}"
+            [ -f "$rel" ] && cp "$rel" "$f"
+          done
+        '';
+      });
     })
   ];
 
