@@ -5,15 +5,29 @@
     (final: prev: {
       euro-office-desktopeditors = inputs.euro-office.packages.${prev.stdenv.hostPlatform.system}.default;
       # nixpkgs#593403: autoPatchelfHook rewrites Copilot's static-PIE
-      # tgrep binaries and they segfault on launch. Restore the pristine
-      # copies from the (unpatched) source tree in postFixup.
+      # tgrep binaries and they segfault on launch. postFixup runs BEFORE
+      # autoPatchelfPostFixup, so the restore must happen in installCheck
+      # (a no-op for this Makefile-less package) to run truly last. The
+      # build tree shares inodes with $out (cp -r preserves hardlinks), so
+      # restore pristine bytes from the source tarball instead.
       vscode = prev.vscode.overrideAttrs (old: {
-        postFixup = (old.postFixup or "") + ''
-          shopt -s globstar nullglob
-          for f in "$out"/lib/vscode/**/tgrep/bin/linux-x64/tgrep; do
-            rel="''${f#"$out"/lib/vscode/}"
-            [ -f "$rel" ] && cp "$rel" "$f"
-          done
+        doInstallCheck = true;
+        postInstallCheck = ''
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          tar -xzf "$src" -C "$tmp" \
+            "VSCode-linux-x64/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/tgrep/bin/linux-x64/tgrep" \
+            "VSCode-linux-x64/resources/app/extensions/copilot/node_modules/@github/copilot/sdk/tgrep/bin/linux-x64/tgrep" \
+            "VSCode-linux-x64/resources/app/extensions/copilot/node_modules/@github/copilot/tgrep/bin/linux-x64/tgrep"
+          install -m 755 \
+            "$tmp/VSCode-linux-x64/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/tgrep/bin/linux-x64/tgrep" \
+            "$out/lib/vscode/resources/app/node_modules/@microsoft/copilot-sdk-linux-x64/tgrep/bin/linux-x64/tgrep"
+          install -m 755 \
+            "$tmp/VSCode-linux-x64/resources/app/extensions/copilot/node_modules/@github/copilot/sdk/tgrep/bin/linux-x64/tgrep" \
+            "$out/lib/vscode/resources/app/extensions/copilot/node_modules/@github/copilot/sdk/tgrep/bin/linux-x64/tgrep"
+          install -m 755 \
+            "$tmp/VSCode-linux-x64/resources/app/extensions/copilot/node_modules/@github/copilot/tgrep/bin/linux-x64/tgrep" \
+            "$out/lib/vscode/resources/app/extensions/copilot/node_modules/@github/copilot/tgrep/bin/linux-x64/tgrep"
         '';
       });
     })
