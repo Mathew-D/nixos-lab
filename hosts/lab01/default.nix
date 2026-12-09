@@ -8,13 +8,14 @@
   networking.domain = "bhs.local";
 
   # Binary cache for the rest of the lab fleet.
-  # Secret key lives at /var/lib/nix-serve/key.secret on lab01 only
-  # (generated once with nix-store --generate-binary-cache-key).
-  services.nix-serve = {
+  # harmonia is multi-threaded (nix-serve-ng is single-threaded and was
+  # the bottleneck during fleet rebuilds). Secret key lives at
+  # /var/lib/nix-serve/key.secret on lab01 only (generated once with
+  # nix-store --generate-binary-cache-key); signatures stay
+  # "lab01-cache:" so no client trusted-keys changes are needed.
+  services.harmonia.cache = {
     enable = true;
-    package = pkgs.nix-serve-ng; # perl nix-serve is broken on 26.11 (missing Nix::Config)
-    port = 5000;
-    openFirewall = true;
-    secretKeyFile = "/var/lib/nix-serve/key.secret";
+    signKeyPaths = [ "/var/lib/nix-serve/key.secret" ];
   };
+  networking.firewall.allowedTCPPorts = [ 5000 ];
 }
