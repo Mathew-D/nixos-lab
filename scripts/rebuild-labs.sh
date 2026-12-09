@@ -47,13 +47,23 @@ if [[ -f $LOGDIR/lab01.failed ]]; then
   exit 1
 fi
 
+# lab04 is the second cache: rebuild it next so it pulls new paths from
+# lab01 (local, fast) and is warm before half the fleet prefers it.
+# Its failure is non-fatal — those hosts just fall back to lab01.
+echo "== lab04 (second cache server) =="
+rebuild lab04
+if [[ -f $LOGDIR/lab04.failed ]]; then
+  echo "lab04 failed (non-fatal); see $LOGDIR/lab04.log" >&2
+fi
+
 # Approximate closure size, used to estimate fleet download progress.
 TOTAL_PATHS=$(ssh -o BatchMode=yes -o ConnectTimeout=10 lab01.bhs.local \
   'nix-store -qR /run/current-system | wc -l' 2>/dev/null || echo 0)
 echo "estimated closure: $TOTAL_PATHS paths per host"
 
-echo "== lab02..lab32 + teacher (parallel) =="
+echo "== lab02..lab32 (minus lab04) + teacher (parallel) =="
 for h in "${HOSTS[@]:1}"; do
+  [[ $h == lab04 ]] && continue
   rebuild "$h" &
 done
 rebuild_teacher &
