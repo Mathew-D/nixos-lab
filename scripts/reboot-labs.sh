@@ -13,8 +13,9 @@ mkdir -p "$LOGDIR"
 echo "logs: $LOGDIR"
 
 HOSTS=(lab{01..32})
-ALL=("${HOSTS[@]}" teacher)
-total=${#ALL[@]}
+# teacher is not polled: it reboots itself at the end of this script,
+# and ssh'ing to teacher.bhs.local fails anyway (127.0.0.2, no host key).
+total=${#HOSTS[@]}
 
 reboot() {
   local host="$1"
@@ -36,7 +37,7 @@ echo "== waiting for hosts to come back =="
 deadline=$(( $(date +%s) + 600 ))  # 10 min cap
 while :; do
   up=0
-  for h in "${ALL[@]}"; do
+  for h in "${HOSTS[@]}"; do
     [[ -f $LOGDIR/$h.up ]] && { up=$((up+1)); continue; }
     if ssh -o BatchMode=yes -o ConnectTimeout=5 "$h.bhs.local" true 2>/dev/null; then
       touch "$LOGDIR/$h.up"
@@ -50,7 +51,7 @@ done
 
 echo "== summary =="
 missing=()
-for h in "${ALL[@]}"; do
+for h in "${HOSTS[@]}"; do
   [[ -f $LOGDIR/$h.up ]] || missing+=("$h")
 done
 if [[ -s $LOGDIR/failed.txt ]]; then
