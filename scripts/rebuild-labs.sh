@@ -9,8 +9,22 @@
 #   - run on a machine that can ssh to *.bhs.local without a password
 set -uo pipefail
 
-LOGDIR="${XDG_RUNTIME_DIR:-/tmp}/lab-rebuild-$(date +%Y%m%d-%H%M%S)"
+LOGDIR="${REBUILD_LOGDIR:-${XDG_RUNTIME_DIR:-/tmp}/lab-rebuild-$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$LOGDIR"
+export REBUILD_LOGDIR="$LOGDIR"
+
+# Re-exec from a snapshot copy: rebuild_teacher runs `git pull` inside
+# this repo, which can rewrite this file mid-run. Bash reads scripts
+# lazily by byte offset, so a changed file corrupts execution (seen as
+# a bogus syntax error near the end of a successful run).
+SELF=$(readlink -f "$0")
+if [[ -z ${REBUILD_SNAPSHOT:-} && $SELF == "$HOME/nixos-lab/"* ]]; then
+  export REBUILD_SNAPSHOT=1
+  SNAP=$(mktemp /tmp/rebuild-labs.XXXXXX.sh)
+  cat -- "$SELF" > "$SNAP"
+  exec bash "$SNAP" "$@"
+fi
+
 echo "logs: $LOGDIR"
 
 HOSTS=(lab{01..32})
@@ -47,13 +61,13 @@ if [[ -f $LOGDIR/lab01.failed ]]; then
   exit 1
 fi
 
-# lab04 is the second cache: rebuild it next so it pulls new paths from
+# lab05 is the second cache: rebuild it next so it pulls new paths from
 # lab01 (local, fast) and is warm before half the fleet prefers it.
 # Its failure is non-fatal — those hosts just fall back to lab01.
-echo "== lab04 (second cache server) =="
-rebuild lab04
-if [[ -f $LOGDIR/lab04.failed ]]; then
-  echo "lab04 failed (non-fatal); see $LOGDIR/lab04.log" >&2
+echo "== lab05 (second cache server) =="
+rebuild lab05
+if [[ -f $LOGDIR/lab05.failed ]]; then
+  echo "lab05 failed (non-fatal); see $LOGDIR/lab05.log" >&2
 fi
 
 # Approximate closure size, used to estimate fleet download progress.
@@ -61,9 +75,9 @@ TOTAL_PATHS=$(ssh -o BatchMode=yes -o ConnectTimeout=10 lab01.bhs.local \
   'nix-store -qR /run/current-system | wc -l' 2>/dev/null || echo 0)
 echo "estimated closure: $TOTAL_PATHS paths per host"
 
-echo "== lab02..lab32 (minus lab04) + teacher (parallel) =="
+echo "== lab02..lab32 (minus lab05) + teacher (parallel) =="
 for h in "${HOSTS[@]:1}"; do
-  [[ $h == lab04 ]] && continue
+  [[ $h == lab05 ]] && continue
   rebuild "$h" &
 done
 rebuild_teacher &
@@ -100,9 +114,13 @@ while :; do
     n=$(grep -ac 'copying path' "$LOGDIR/$h.log" 2>/dev/null || true)
     fetched=$(( fetched + ${n:-0} ))
   done
+  # Fleet fetch % uses a fixed denominator (all hosts × estimated
+  # closure), so it reflects true fleet-wide progress and doesn't
+  # jump around as hosts finish. Per-host counts are approximate —
+  # TOTAL_PATHS comes from lab01's closure.
   fetch_pct=0
-  if (( TOTAL_PATHS > 0 && ${#running[@]} > 0 )); then
-    est=$(( ${#running[@]} * TOTAL_PATHS ))
+  if (( TOTAL_PATHS > 0 )); then
+    est=$(( total * TOTAL_PATHS ))
     fetch_pct=$(( fetched * 100 / est ))
     (( fetch_pct > 100 )) && fetch_pct=100
   fi

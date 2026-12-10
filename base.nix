@@ -56,18 +56,18 @@
       "flakes"
     ];
     # Split fleet fetches across the two lab caches: even-numbered labs
-    # (except lab04 itself) prefer lab04, everyone else prefers lab01.
+    # prefer lab05 (the second cache), everyone else prefers lab01.
     # Nix falls back to the other cache for paths a server lacks.
     substituters =
       (if builtins.elem config.networking.hostName [
         "lab02" "lab06" "lab08" "lab10" "lab12" "lab14" "lab16" "lab18"
         "lab20" "lab22" "lab24" "lab26" "lab28" "lab30" "lab32"
       ] then [
-        "http://lab04.bhs.local:5000"
+        "http://lab05.bhs.local:5000"
         "http://lab01.bhs.local:5000"
       ] else [
         "http://lab01.bhs.local:5000"
-        "http://lab04.bhs.local:5000"
+        "http://lab05.bhs.local:5000"
       ]) ++ [
         "https://cache.nixos.org/"
         "https://noctalia.cachix.org"
