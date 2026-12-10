@@ -60,6 +60,26 @@
         "type": "github"
       }
     },
+    "labview": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796932103,
+        "narHash": "sha256-cgFQ+RvuiTCxnhZryLahQKczMMM/ebuOSk29G+R+mlU=",
+        "owner": "Mathew-D",
+        "repo": "labview",
+        "rev": "56e5e9f6b9b62ccda36d8476b18710ae403c73a2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mathew-D",
+        "repo": "labview",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796465000,
@@ -181,6 +201,7 @@
       "inputs": {
         "devin": "devin",
         "euro-office": "euro-office",
+        "labview": "labview",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "noctalia": "noctalia",

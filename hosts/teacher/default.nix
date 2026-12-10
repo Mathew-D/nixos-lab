@@ -6,6 +6,7 @@
 
   environment.systemPackages = [
     inputs.pcloud.packages.${pkgs.stdenv.hostPlatform.system}.pcloud
+    inputs.labview.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   networking.hostName = "teacher";

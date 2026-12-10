@@ -18,6 +18,7 @@ export REBUILD_LOGDIR="$LOGDIR"
 # lazily by byte offset, so a changed file corrupts execution (seen as
 # a bogus syntax error near the end of a successful run).
 SELF=$(readlink -f "$0")
+export REBUILD_SCRIPT_DIR=$(dirname "$SELF")
 if [[ -z ${REBUILD_SNAPSHOT:-} && $SELF == "$HOME/nixos-lab/"* ]]; then
   export REBUILD_SNAPSHOT=1
   SNAP=$(mktemp /tmp/rebuild-labs.XXXXXX.sh)
@@ -139,6 +140,12 @@ while :; do
   sleep 30
 done
 wait
+
+# GC every host once rebuilds settle: drop generations older than
+# current+previous, then collect unreachable paths. Runs even if some
+# hosts failed — a partial rebuild still leaves garbage behind.
+echo "== GC (keep current + previous generation) =="
+"$REBUILD_SCRIPT_DIR/gc-labs.sh" || echo "gc-labs.sh reported failures (see its summary above)" >&2
 
 echo "== summary =="
 if [[ -s $LOGDIR/failed.txt ]]; then
