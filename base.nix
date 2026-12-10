@@ -119,6 +119,12 @@
     };
   };
 
+  # IPA sudo: serve sudo rules from FreeIPA via SSSD's sudo responder.
+  # "files" stays first in nsswitch so local /etc/sudoers still applies;
+  # IPA sudo commands/roles (e.g. allow_sysadmins) resolve via "sss".
+  services.sssd.settings."domain/bhs.local".sudo_provider = "ipa";
+  system.nssDatabases.sudoers = [ "sss" ];
+
 services.accounts-daemon.enable = true;
 
   services.openssh = {
