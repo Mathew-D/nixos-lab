@@ -32,6 +32,7 @@
     "xdg/umbriel/src/layout.toml".text = builtins.readFile ./skel/umbriel/src/layout.toml;
     "xdg/umbriel/src/outputs.toml".text = builtins.readFile ./skel/umbriel/src/outputs.toml;
     "xdg/umbriel/src/rules.toml".text = builtins.readFile ./skel/umbriel/src/rules.toml;
+    "skel/.config/baloofilerc".text = builtins.readFile ./skel/baloofilerc;
     "skel/.config/noctalia/noctalia-config.toml".text = builtins.readFile ./skel/noctalia/noctalia-config.toml;
     "skel/.config/gtk-3.0/bookmarks".text = builtins.readFile ./skel/gtk-3.0/bookmarks;
     "skel/.config/gtk-3.0/gtk.css".text = builtins.readFile ./skel/gtk-3.0/gtk.css;
