@@ -131,8 +131,9 @@
       "Mod+Shift+Down" = "window-move-down"
       "Mod+Shift+Up" = "window-move-up"
       "Mod+Shift+Right" = "column-move-right"
-      "Alt+Tab" = "window-focus-next"
-      "Alt+Shift+Tab" = "window-focus-previous"
+     # Noctalia Window Switcher
+      "Alt+Tab" = "spawn noctalia msg window-switcher hold"
+      "Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
       "Mod+1" = "workspace-switch --index 1"
       "Mod+2" = "workspace-switch --index 2"
       "Mod+3" = "workspace-switch --index 3"

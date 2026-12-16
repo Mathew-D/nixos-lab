@@ -113,12 +113,17 @@ telemetry_enabled = true
 time_format = "{:%-I:%M %p}"
 
     [shell.panel]
-    clipboard_placement = "attached"
+
+    clipboard_placement = "floating"
+    clipboard_position = "top_center"
     control_center_placement = "floating"
+    control_center_position = "top_center"
     session_placement = "floating"
-    session_position = "center"
+    session_position = "top_center"
     transparency_mode = "glass"
     wallpaper_placement = "floating"
+    wallpaper_position = "top_center"
+
 
     [shell.screenshot]
     copy_to_clipboard = true
