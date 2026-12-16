@@ -47,6 +47,8 @@
     ./modules/skel.nix
     ./modules/theme.nix
     ./modules/design-tech.nix
+    ./modules/umbriel-defaults.nix
+    ./modules/noctalia-defaults.nix
   ];
 
 # Turn flakes on and trust Noctalia cache
