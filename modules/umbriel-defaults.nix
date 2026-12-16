@@ -42,6 +42,9 @@
       background_tint = "#524F6788"
       workspace_background = "#00000044"
 
+      [output.DP-1]
+      mode = "highest_refresh"
+
      [appearance]
       prefer_no_csd = false
       border_width = 1
@@ -102,8 +105,9 @@
       scroll_factor = 1.0
 
       [input.focus]
-      follows_mouse = "sloppy"
-      follows_mouse_max_scroll = 0.0
+      follows_mouse = "off"
+      hover_raises = false
+      refocus_raises = false
 
       [input.touch]
       map_to_output = "eDP-1"
@@ -116,10 +120,9 @@
       "Mod+Return" = "spawn foot"
       "Mod+Q" = "window-close"
       "Mod+Escape" = "session-quit"
-      "Mod+H" = "window-focus-left"
       "Mod+J" = "window-focus-down"
       "Mod+K" = "window-focus-up"
-      "Mod+L" = "window-focus-right"
+      "Mod+L" = "spawn noctalia msg session lock"
       "Mod+Left" = "window-focus-left"
       "Mod+Down" = "window-focus-down"
       "Mod+Up" = "window-focus-up"
@@ -128,6 +131,8 @@
       "Mod+Shift+Down" = "window-move-down"
       "Mod+Shift+Up" = "window-move-up"
       "Mod+Shift+Right" = "column-move-right"
+      "Alt+Tab" = "window-focus-next"
+      "Alt+Shift+Tab" = "window-focus-previous"
       "Mod+1" = "workspace-switch --index 1"
       "Mod+2" = "workspace-switch --index 2"
       "Mod+3" = "workspace-switch --index 3"
