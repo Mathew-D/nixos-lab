@@ -43,7 +43,7 @@
       workspace_background = "#00000044"
 
       [appearance]
-      prefer_no_csd = true
+      prefer_no_csd = false
       border_width = 1
       outer_border_width = 0
       corner_radius = 16
@@ -68,6 +68,12 @@
       mode = "scrolling"
       gap = 16
       extent_presets = [0.333, 0.5, 0.667]
+
+      [layout.workspaces.1]
+      mode = "stacking"
+
+      [layout.workspaces.2]
+      mode = "scrolling"
 
       [layout.scrolling]
       default_extent_fraction = 1.0
