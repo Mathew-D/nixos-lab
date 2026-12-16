@@ -1,5 +1,20 @@
 {
   "nodes": {
+    "crane": {
+      "locked": {
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "devin": {
       "inputs": {
         "nixpkgs": [
@@ -62,16 +77,17 @@
     },
     "labview": {
       "inputs": {
+        "crane": "crane",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796932103,
-        "narHash": "sha256-cgFQ+RvuiTCxnhZryLahQKczMMM/ebuOSk29G+R+mlU=",
+        "lastModified": 1797436179,
+        "narHash": "sha256-TblCGnLMGKOtJNlm+f/Z4NpN7LP1MkuOCFDGAyzOTRM=",
         "owner": "Mathew-D",
         "repo": "labview",
-        "rev": "56e5e9f6b9b62ccda36d8476b18710ae403c73a2",
+        "rev": "49a5c652733f050daa0bdac2b4ef3a097caa185e",
         "type": "github"
       },
       "original": {
