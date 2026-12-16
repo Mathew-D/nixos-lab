@@ -3,8 +3,6 @@
 {
   environment.etc = {
     # Foot terminal configuration
-    "skel/.config/foot/foot.ini".text = builtins.readFile ./skel/foot/foot.ini;
-    "skel/.config/foot/dank-colors.ini".text = builtins.readFile ./skel/foot/dank-colors.ini;
     "skel/.config/foot/themes/noctalia".text = builtins.readFile ./skel/foot/themes/noctalia;
 
     # Niri configuration (window manager)
