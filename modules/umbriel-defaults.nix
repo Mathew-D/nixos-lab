@@ -1,11 +1,13 @@
 { pkgs, ... }:
 
 {
-  # Deploy global default umbriel configuration to /etc/umbriel/
-  environment.etc."umbriel/default.toml" = {
+  # Deploy global default umbriel configuration to /etc/xdg/umbriel/
+  # Umbriel searches: $XDG_CONFIG_HOME, $XDG_CONFIG_DIRS, then packaged defaults
+  # This makes it available as a global default while allowing per-user overrides
+  environment.etc."xdg/umbriel/config.toml" = {
     text = ''
       # Umbriel Global Default Configuration
-      # Users can override with ~/.config/umbriel/umbriel.toml
+      # Users can override with ~/.config/umbriel/config.toml
 
       [general]
       autostart = ["noctalia"]
@@ -161,3 +163,4 @@
     '';
   };
 }
+
