@@ -8,6 +8,10 @@
     text = ''
       # Umbriel Global Default Configuration
       # Users can override with ~/.config/umbriel/config.toml
+      [include.optional]
+      files = [
+        "~/.config/umbriel/noctalia.toml",
+      ]
 
       [general]
       autostart = ["noctalia"]
