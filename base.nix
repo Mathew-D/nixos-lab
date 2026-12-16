@@ -49,6 +49,7 @@
     ./modules/design-tech.nix
     ./modules/umbriel-defaults.nix
     ./modules/noctalia-defaults.nix
+    ./modules/foot-defaults.nix
   ];
 
 # Turn flakes on and trust Noctalia cache
