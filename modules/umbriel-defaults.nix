@@ -69,17 +69,17 @@
       gap = 16
       extent_presets = [0.333, 0.5, 0.667]
 
-      [[layout.workspaces]]
-      index = 1
-      mode = "stacking"
-
-      [[layout.workspaces]]
-      index = 2
-      mode = "scrolling"
-
       [layout.scrolling]
       default_extent_fraction = 1.0
       center_underfull_strip = true
+
+      [[workspace]]
+      index = 1
+      layout.mode = "stacking"
+
+      [[workspace]]
+      index = 2
+      layout.mode = "scrolling"
 
       [input]
 
