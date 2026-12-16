@@ -33,7 +33,7 @@
     # style=block
     #color=141a1b eeeeee
 
-    [colors]
+    [colors-light]
     foreground=e0e2e8
     background=101418
     selection-foreground=e0e2e8
