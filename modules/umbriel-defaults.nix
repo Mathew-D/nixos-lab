@@ -42,11 +42,21 @@
       background_tint = "#524F6788"
       workspace_background = "#00000044"
 
-      [appearance]
+     [appearance]
       prefer_no_csd = false
       border_width = 1
       outer_border_width = 0
       corner_radius = 16
+
+      [appearance.title_bar]
+      mode = "on"
+      height = 32
+      font = "sans 11"
+      title_align = "left"
+      button_position = "right"
+      button_gap = 10
+      button_padding = 8
+      button_corner_radius = 8
 
       [appearance.blur]
       enabled = true
