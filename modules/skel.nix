@@ -3,7 +3,7 @@
 {
   environment.etc = {
     # Foot terminal configuration
-    "skel/.config/foot/themes/noctalia".text = builtins.readFile ./skel/foot/themes/noctalia;
+   # "skel/.config/foot/themes/noctalia".text = builtins.readFile ./skel/foot/themes/noctalia;
 
     # Niri configuration (window manager)
     "skel/.config/niri/config.kdl".text = builtins.readFile ./skel/niri/config.kdl;

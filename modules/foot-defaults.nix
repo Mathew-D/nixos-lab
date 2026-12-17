@@ -1,7 +1,18 @@
 
 { pkgs, ... }:
-
+let
+footWithOptionalInclude = pkgs.foot.overrideAttrs (oldAttrs: {
+  postPatch = (oldAttrs.postPatch or "") + ''
+    substituteInPlace config.c \
+      --replace-fail \
+        'LOG_CONTEXTUAL_ERRNO("failed to open");' \
+        'if (errno == ENOENT) { free(_include_path); return true; } LOG_CONTEXTUAL_ERRNO("failed to open");'
+  '';
+});
+in
 {
+  environment.systemPackages = [ footWithOptionalInclude ];
+
   # Deploy global default Foot configuration to /etc/xdg/foot/
   environment.etc."xdg/foot/foot.ini".text = ''
     term=foot
