@@ -98,16 +98,26 @@
   networking.networkmanager.settings.main = {
     "rc-manager" = "unmanaged";
   };
-  networking.firewall.allowedTCPPorts = [ 22 ];
-  networking.firewall.allowedTCPPortRanges = [
-  { from = 5990; to = 8000; }
-];
+   networking.firewall = {
+    enable = true;
+    allowedTCPPorts = [ 22 ];
+
+    extraCommands = ''
+      iptables -A nixos-fw -p tcp --source 172.22.14.0/24 --dport 5990:8000 -j nixos-fw-accept
+    '';
+
+    extraStopCommands = ''
+      iptables -D nixos-fw -p tcp --source 172.22.14.0/24 --dport 5990:8000 -j nixos-fw-accept || true
+    '';
+  };
+
+ 
   networking.resolvconf.enable = false;
   networking.nameservers = [ "172.22.14.10" ];
   environment.etc."resolv.conf".text = ''
     nameserver 172.22.14.10
   '';
-  networking.firewall.enable = true;
+ # networking.firewall.enable = true;
   services.gvfs = {
   enable = true;
   package = pkgs.gnome.gvfs;
