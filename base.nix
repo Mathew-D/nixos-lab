@@ -99,6 +99,9 @@
     "rc-manager" = "unmanaged";
   };
   networking.firewall.allowedTCPPorts = [ 22 ];
+  networking.firewall.allowedTCPPortRanges = [
+  { from = 5990; to = 8000; }
+];
   networking.resolvconf.enable = false;
   networking.nameservers = [ "172.22.14.10" ];
   environment.etc."resolv.conf".text = ''

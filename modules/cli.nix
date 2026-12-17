@@ -27,7 +27,7 @@ in
     zip
     killall
     procps
-
+    cloudflared
     #login to freeipa
     freeipa
     
